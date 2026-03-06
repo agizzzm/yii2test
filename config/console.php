@@ -37,7 +37,7 @@ $config = [
     */
 ];
 
-if (YII_ENV_DEV) {
+if (defined('YII_ENV') && YII_ENV === 'dev') {
     // configuration adjustments for 'dev' environment
     $config['bootstrap'][] = 'gii';
     $config['modules']['gii'] = [

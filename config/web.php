@@ -13,8 +13,10 @@ $config = [
     ],
     'components' => [
         'request' => [
-            // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
-            'cookieValidationKey' => '',
+            'cookieValidationKey' => 'change_me',
+            'parsers' => [
+                'application/json' => 'yii\web\JsonParser',
+            ],
         ],
         'cache' => [
             'class' => 'yii\caching\FileCache',
@@ -42,32 +44,31 @@ $config = [
             ],
         ],
         'db' => $db,
-        /*
+        'loanProcessor' => [
+            'class' => \app\services\LoanProcessorService::class,
+            'approveProbability' => isset($params['approveProbability']) ? (int)$params['approveProbability'] : 10,
+        ],
         'urlManager' => [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
             'rules' => [
+                'POST requests' => 'requests/create',
+                'GET processor' => 'processor/index',
             ],
         ],
-        */
+    ],
+    'container' => [
+        'definitions' => [
+            \app\repositories\LoanRequestRepository::class => \app\repositories\LoanRequestRepository::class,
+        ],
     ],
     'params' => $params,
 ];
 
-if (YII_ENV_DEV) {
-    // configuration adjustments for 'dev' environment
-    $config['bootstrap'][] = 'debug';
-    $config['modules']['debug'] = [
-        'class' => 'yii\debug\Module',
-        // uncomment the following to add your IP if you are not connecting from localhost.
-        //'allowedIPs' => ['127.0.0.1', '::1'],
-    ];
-
+if (defined('YII_ENV_DEV') && YII_ENV_DEV) {
     $config['bootstrap'][] = 'gii';
     $config['modules']['gii'] = [
         'class' => 'yii\gii\Module',
-        // uncomment the following to add your IP if you are not connecting from localhost.
-        //'allowedIPs' => ['127.0.0.1', '::1'],
     ];
 }
 
